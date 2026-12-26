@@ -215,16 +215,23 @@ class Envoice_Orders {
 
 	private static function render_no_document( $order ) {
 		$order_id  = $order->get_id();
+		?>
+		<p class="envoice-metabox-row">
+			<button type="button" class="button button-primary" data-envoice-action="submit" data-order-id="<?php echo esc_attr( $order_id ); ?>"><?php esc_html_e( 'Submit e-invoice', 'envoice-einvoice' ); ?></button>
+			<button type="button" class="button" data-envoice-action="consolidate" data-order-id="<?php echo esc_attr( $order_id ); ?>"><?php esc_html_e( 'Record for consolidation', 'envoice-einvoice' ); ?></button>
+		</p>
+		<?php
+		self::render_buyer_form( $order );
+	}
+
+	private static function render_buyer_form( $order ) {
+		$order_id  = $order->get_id();
 		$tin       = (string) $order->get_meta( '_envoice_tin' );
 		$id_type   = (string) $order->get_meta( '_envoice_id_type' );
 		$id_value  = (string) $order->get_meta( '_envoice_id_value' );
 		$name      = (string) $order->get_meta( '_envoice_buyer_name' );
 		$id_types  = array( 'BRN', 'NRIC', 'PASSPORT', 'ARMY' );
 		?>
-		<p class="envoice-metabox-row">
-			<button type="button" class="button button-primary" data-envoice-action="submit" data-order-id="<?php echo esc_attr( $order_id ); ?>"><?php esc_html_e( 'Submit e-invoice', 'envoice-einvoice' ); ?></button>
-			<button type="button" class="button" data-envoice-action="consolidate" data-order-id="<?php echo esc_attr( $order_id ); ?>"><?php esc_html_e( 'Record for consolidation', 'envoice-einvoice' ); ?></button>
-		</p>
 		<p class="envoice-metabox-row">
 			<a href="#" data-envoice-action="toggle-buyer" data-order-id="<?php echo esc_attr( $order_id ); ?>"><?php esc_html_e( 'Add buyer TIN', 'envoice-einvoice' ); ?></a>
 		</p>
@@ -266,6 +273,10 @@ class Envoice_Orders {
 		echo '<p class="envoice-metabox-row">';
 		echo self::badge_html( $status ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped inside.
 		echo ' <strong>#' . esc_html( $number ) . '</strong></p>';
+		$error = (string) $order->get_meta( '_envoice_error' );
+		if ( '' !== $error && in_array( $status, array( 'REJECTED', 'FAILED' ), true ) ) {
+			echo '<p class="envoice-metabox-row envoice-reason">' . esc_html( $error ) . '</p>';
+		}
 		if ( 'NOT_FILED' === $status ) {
 			echo '<p class="description">' . esc_html__( "Over your plan's consolidated sales limit. Upgrade your envoice plan before the monthly filing deadline and envoice files it, or file it in the MyInvois portal.", 'envoice-einvoice' ) . '</p>';
 		}
@@ -319,6 +330,7 @@ class Envoice_Orders {
 		// Resubmit for terminal-but-recoverable states (server supersedes the old doc).
 		if ( in_array( $status, array( 'CANCELLED', 'REJECTED', 'FAILED' ), true ) ) {
 			echo '<p class="envoice-metabox-row"><button type="button" class="button button-primary" data-envoice-action="submit" data-order-id="' . esc_attr( $order_id ) . '">' . esc_html__( 'Resubmit', 'envoice-einvoice' ) . '</button></p>';
+			self::render_buyer_form( $order );
 		}
 
 		$refunds = $order->get_refunds();
@@ -525,10 +537,12 @@ class Envoice_Orders {
 				if ( ! $order ) {
 					continue;
 				}
-				// Do not clobber the order's current document with a different (superseded) sale.
+				// Do not clobber the order's current document with a different (superseded) sale. A refused or
+				// cancelled one is the exception: envoice lists what replaced it, such as a correction made there.
 				$stored   = (string) $order->get_meta( '_envoice_sale_id' );
 				$row_sale = isset( $row['saleId'] ) ? (string) $row['saleId'] : '';
-				if ( '' !== $stored && '' !== $row_sale && $stored !== $row_sale ) {
+				$ended    = in_array( (string) $order->get_meta( '_envoice_status' ), array( 'REJECTED', 'FAILED', 'CANCELLED' ), true );
+				if ( ! $ended && '' !== $stored && '' !== $row_sale && $stored !== $row_sale ) {
 					continue;
 				}
 				$row_status = isset( $row['status'] ) ? (string) $row['status'] : '';
@@ -538,6 +552,7 @@ class Envoice_Orders {
 				if ( '' !== $row_sale ) {
 					$order->update_meta_data( '_envoice_sale_id', $row_sale );
 				}
+				$order->update_meta_data( '_envoice_error', isset( $row['error'] ) && is_string( $row['error'] ) ? sanitize_text_field( $row['error'] ) : '' );
 				$order->update_meta_data( '_envoice_uuid', isset( $row['lhdnUuid'] ) ? (string) $row['lhdnUuid'] : '' );
 				$order->update_meta_data( '_envoice_qr_link', isset( $row['lhdnQrLink'] ) ? (string) $row['lhdnQrLink'] : '' );
 				$order->save();
@@ -623,6 +638,7 @@ class Envoice_Orders {
 		if ( '' !== $status ) {
 			$order->update_meta_data( '_envoice_status', $status );
 		}
+		$order->delete_meta_data( '_envoice_error' );
 		$order->update_meta_data( '_envoice_uuid', isset( $body['lhdnUuid'] ) ? (string) $body['lhdnUuid'] : '' );
 		$order->update_meta_data( '_envoice_qr_link', isset( $body['lhdnQrLink'] ) ? (string) $body['lhdnQrLink'] : '' );
 		$order->save();

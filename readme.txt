@@ -4,7 +4,7 @@ Tags: e-invoice, lhdn, myinvois, malaysia, woocommerce
 Requires at least: 6.2
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.2.3
+Stable tag: 1.2.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -80,6 +80,11 @@ Yes. The plugin is compatible with WooCommerce's custom order tables (HPOS) and 
 
 == Changelog ==
 
+= 1.2.4 =
+* An order that LHDN rejected or that failed shows the reason in the order box.
+* The buyer TIN, ID and name can be corrected on a rejected, failed or cancelled order before it is sent again.
+* Refresh picks up an e-invoice that was corrected and filed in envoice.
+
 = 1.2.3 =
 * Orders and refunds that cannot be filed right away, because a Bank Negara exchange rate is not out yet, LHDN is still validating or envoice could not be reached, are sent again every half hour by themselves.
 * A refund made before its order was filed gets its credit note once the order is filed.
@@ -112,6 +117,9 @@ Yes. The plugin is compatible with WooCommerce's custom order tables (HPOS) and 
 * Initial release: order submission (individual and consolidated), bulk actions, auto-submit on payment, auto credit notes on refund, 72-hour cancellation, buyer TIN capture and verification, block and classic checkout fields, validation QR in emails, receipt PDF attachment, and the order meta box with live status. HPOS compatible.
 
 == Upgrade Notice ==
+
+= 1.2.4 =
+Rejected orders show the reason and can be corrected on the order.
 
 = 1.2.3 =
 Orders and refunds that could not be filed at first are sent again by themselves.

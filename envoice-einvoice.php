@@ -3,7 +3,7 @@
  * Plugin Name: envoice e-Invoice for WooCommerce
  * Plugin URI: https://envoice.my/help/connect-woocommerce
  * Description: File LHDN MyInvois e-invoices straight from your WooCommerce orders: auto-submit on payment, consolidated B2C filing, credit notes for refunds, buyer TIN at checkout, and the validation QR in customer emails.
- * Version: 1.2.3
+ * Version: 1.2.4
  * Author: envoice
  * Author URI: https://envoice.my
  * License: GPLv2 or later
@@ -20,7 +20,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'ENVOICE_VERSION', '1.2.3' );
+define( 'ENVOICE_VERSION', '1.2.4' );
 define( 'ENVOICE_PLUGIN_FILE', __FILE__ );
 define( 'ENVOICE_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
 define( 'ENVOICE_PLUGIN_URL', plugin_dir_url( __FILE__ ) );

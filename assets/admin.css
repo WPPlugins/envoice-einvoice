@@ -72,3 +72,8 @@
 .envoice-checkout-fields {
 	margin: 16px 0;
 }
+
+.envoice-reason {
+	color: #b32d2e;
+	overflow-wrap: anywhere;
+}
